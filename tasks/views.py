@@ -1,8 +1,9 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
-from .models import Task
+from .models import *
 from .serializers import *
+from rest_framework.views import APIView
 
 # Create your views here.
 
@@ -125,3 +126,68 @@ def task_delete_without_serializer(request, pk):
 
     task.delete()
     return Response({'message': 'Task deleted successfully'}, status=status.HTTP_200_OK)
+
+
+
+
+
+
+
+class ReviewAPIView(APIView):
+    def get(self, request):
+        rev = Review.objects.all()
+        serializer = ReviewSerializers(rev, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    def post(self, request):
+        serializer = ReviewSerializers(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+
+class ReviewDetailAPIView(APIView):
+    def get(self, request, pk):
+        review = Review.objects.filter(id=id).first()
+        serializer = ReviewSerializers(review, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+    
+    
+    
+    def put(self, request, pk):
+        rev = Review.objects.filter(id=pk).first()
+        if rev is None:
+            return Response({'error': 'Your review is not here'}, status=status.HTTP_400_BAD_REQUEST)
+        serializer = ReviewSerializers(rev, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    
+    
+    
+    
+    def patch(self, request, pk):
+        review = Review.objects.filter(id=pk).first()
+        if review is None:
+            return Response({'error': 'Review is not here'}, status=status.HTTP_404_NOT_FOUND)
+        serializer = ReviewSerializers(review, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+    
+    def delete(self, request, pk):
+        review = Review.objects.filter(id=pk).first()
+        if review is None:
+            return Response({'error': 'Review is not here'}, status=status.HTTP_404_NOT_FOUND)
+        review.delete()
+        return Response({'message': 'Your REVIEW is Deleted success'}, status=status.HTTP_200_OK)
+
