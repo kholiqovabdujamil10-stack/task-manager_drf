@@ -10,6 +10,6 @@ urlpatterns = [
     path('tasks_no_serializer/<int:pk>/update/', task_update_without_serializer, name='task_update_no_serializer'),
     path('tasks_no_serializer/<int:pk>/delete/', task_delete_without_serializer, name='task_delete_no_serializer'),
     path('tasks/', ReviewAPIView.as_view()),
-    path('tasks/<int:pk>/', ReviewDetailAPIView.as_view()),
+    path('tasks/<int:pk>/', ReviewDetailAPIView.as_view())
 
 ]
